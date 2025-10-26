@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>영화 포스터 그리드 + 공유 모달</title>
+<style>
+  /* 기본 바탕 */
+  body {
+    margin: 0;
+    background-color: #000;
+    color: #e0e0e0;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  /* 헤더 (기존 스타일 그대로) */
+  header {
+    display: flex;
+    align-items: center;
+    padding: 10px 20px;
+    background-color: #000000;
+    border-bottom: 1px solid #222;
+  }
+  .logo {
+    font-weight: 900;
+    font-size: 24px;
+    color: #00C896;
+    margin-right: 30px;
+    user-select: none;
+  }
+  nav {
+    display: flex;
+    gap: 25px;
+    flex-grow: 1;
+  }
+  nav a, nav .dropdown > span {
+    color: #e0e0e0;
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  nav a:hover, nav .dropdown:hover > span {
+    color: #00C896;
+  }
+  .dropdown {
+    position: relative;
+    display: inline-block;
+  }
+  .dropdown-content {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background-color: #1f1f1f;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.8);
+    min-width: 140px;
+    z-index: 100;
+    padding-top: 5px;
+    margin-top: -5px;
+  }
+  .dropdown-content div {
+    padding: 10px 15px;
+    color: #ccc;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .dropdown-content div:hover {
+    background-color: #00C896;
+    color: #000;
+  }
+  .dropdown:hover .dropdown-content {
+    display: block;
+  }
+  .search-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .search-area input[type="text"] {
+    background-color: #222;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 10px;
+    color: #e0e0e0;
+    width: 160px;
+  }
+  .search-area input[type="text"]::placeholder {
+    color: #777;
+  }
+  .search-area button {
+    background: none;
+    border: none;
+    color: #00C896;
+    font-size: 20px;
+    cursor: pointer;
+  }
+  .profile-image-placeholder {
+    width: 36px;
+    height: 36px;
+    background-color: #333;
+    border-radius: 50%;
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #888;
+    font-size: 12px;
+    margin-left: 15px;
+  }
+  .profile-image-placeholder img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* 본문 영역 */
+  main {
+    padding: 20px 40px;
+  }
+  main h2 {
+    font-weight: 700;
+    margin-bottom: 15px;
+  }
+
+  /* 공유하기 버튼 */
+  .share-button {
+    background-color: #7a5550;
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 20px;
+    user-select: none;
+  }
+  .share-button i {
+    font-size: 16px;
+  }
+  .share-button:hover {
+    background-color: #00C896;
+  }
+
+  /* 인기순 정렬 표시 */
+  .sort-area {
+    display: flex;
+    justify-content: flex-end;
+    color: #ccc;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    margin-bottom: 10px;
+  }
+  .sort-area:hover {
+    color: #00C896;
+  }
+
+  /* 상단 메뉴 바 (헤더 아래) */
+  .top-menu-bar {
+    display: flex;
+    background-color: #1f1f1f;
+    padding: 10px 20px;
+    font-weight: 600;
+    font-size: 14px;
+    gap: 20px;
+  }
+  .top-menu-bar > div {
+    color: #e0e0e0;
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    align-items: center;
+  }
+  .top-menu-bar > div:first-child {
+    width: 50px;
+  }
+  .top-menu-bar > div:hover {
+    color: #00C896;
+  }
+  .top-menu-bar .dropdown {
+    position: relative;
+  }
+  .top-menu-bar .dropdown-content {
+    background-color: #1f1f1f;
+    color: #ccc;
+    top: 100%;
+    left: 0;
+    min-width: 120px;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.8);
+    padding-top: 5px;
+    margin-top: -5px;
+  }
+  .top-menu-bar .dropdown-content div:hover {
+    background-color: #00C896;
+    color: #000;
+  }
+
+  /* 영화 포스터 그리드 */
+  .poster-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+  }
+  .poster-item {
+    background-color: transparent;
+    aspect-ratio: 2 / 3;
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 0 6px rgba(0,200,150,0.3);
+    transition: transform 0.2s ease;
+  }
+  .poster-item:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 12px #00C896;
+  }
+  .poster-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 6px;
+  }
+
+  /* 반응형 */
+  @media (max-width: 1200px) {
+    .poster-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (max-width: 700px) {
+    .poster-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  /* --- 뤼튼1.txt에서 가져온 공유 모달 스타일 --- */
+  #shareModal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.7);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+  }
+  #shareModal.active {
+    display: flex;
+  }
+  #shareModal .share-content {
+    background-color: #1f1f1f;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    position: relative;
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+  }
+  #shareModal .share-content h3 {
+    margin-top: 0;
+    color: #e0e0e0;
+    margin-bottom: 20px;
+  }
+  #shareModal .share-options {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+  #shareModal .share-option {
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 0.9rem;
+    color: #ccc;
+  }
+  #shareModal .share-option .icon {
+    font-size: 2rem;
+    margin-bottom: 5px;
+    color: #00C896;
+  }
+  #shareModal .share-option:hover {
+    color: #00C896;
+  }
+  #shareModal .share-url-area {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+  }
+  #shareModal .share-url-area input {
+    flex-grow: 1;
+    padding: 8px;
+    border: 1px solid #333;
+    border-radius: 4px;
+    background-color: #222;
+    color: #e0e0e0;
+    font-size: 0.9rem;
+  }
+  #shareModal .share-url-area button {
+    background-color: #00C896;
+    border: none;
+    color: #000;
+    font-weight: 700;
+    padding: 8px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  #shareModal .share-url-area button:hover {
+    background-color: #00b37a;
+  }
+  #shareModal button#closeShareModal {
+    position: absolute;
+    top: 10px; right: 10px;
+    font-size: 24px;
+    background: none;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+  }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+
+<header>
+  <div class="logo"><a href="index.html">CineLog</a></div>
+  <nav>
+    <div class="dropdown">
+      <span>장르별 ▼</span>
+      <div class="dropdown-content" role="menu">
+  <div role="menuitem" tabindex="0"><a href="스릴러.html">스릴러</a></div>
+        <div role="menuitem" tabindex="0"><a href="로맨스.html">로맨스</a></div>
+        <div role="menuitem" tabindex="0"><a href="코미디.html">코미디</a></div>
+        <div role="menuitem" tabindex="0"><a href="액션.html">액션</a></div>
+        <div role="menuitem" tabindex="0"><a href="드라마.html">드라마</a></div>
+        <div role="menuitem" tabindex="0"><a href="판타지.html">판타지</a></div>
+      </div>
+    </div>
+    <a href="#">내 컬렉션</a>
+    <a href="LOG.html">영화일지</a>
+    <a href="#">최근 본 영화</a>
+  </nav>
+  <div class="search-area">
+    <input type="text" placeholder="검색" aria-label="검색" />
+    <button aria-label="검색 버튼"><i class="fas fa-search"></i></button>
+  </div>
+  <div class="profile-image-placeholder" title="프로필">
+    <span>프로필</span>
+  </div>
+</header>
+
+<main>
+  <h2>드라마</h2>
+  <!-- 공유하기 버튼에 ID 추가 -->
+  <button class="share-button" id="openShareModal"><i class="fas fa-share"></i> 공유하기</button>
+  <div class="sort-area">인기순 ▾</div>
+
+  <div class="poster-grid">
+    <!-- 포스터-->
+    <div class="poster-item"><img src="https://search.pstatic.net/common?quality=75&direct=true&src=https%3A%2F%2Fmovie-phinf.pstatic.net%2F20241205_267%2F1733374268697UdIRv_JPEG%2Fmovie_image.jpg" alt="소방관" /></div>
+    <div class="poster-item"><img src="https://search.pstatic.net/common?quality=75&direct=true&src=https%3A%2F%2Fmovie-phinf.pstatic.net%2F20250106_231%2F1736149174923sBbGV_JPEG%2Fmovie_image.jpg" alt="하얼빈" /></div>
+    <div class="poster-item"><img src="https://search.pstatic.net/common?quality=75&direct=true&src=https%3A%2F%2Fmovie-phinf.pstatic.net%2F20241004_208%2F1728023828556DdHkk_JPEG%2Fmovie_image.jpg" alt="대도시의 사랑법" /></div>
+    <div class="poster-item"><img src="https://search.pstatic.net/common?quality=75&direct=true&src=https%3A%2F%2Fmovie-phinf.pstatic.net%2F20250120_54%2F1737354989887Wp150_JPEG%2Fmovie_image.jpg" alt="검은 수녀들" /></div>
+    <div class="poster-item"><img src="https://search.pstatic.net/common?quality=75&direct=true&src=https%3A%2F%2Fmovie-phinf.pstatic.net%2F20231108_128%2F1699411327204OxmAK_JPEG%2Fmovie_image.jpg" alt="서울의 봄" /></div>
+
+    <div class="poster-item"><img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20240207_151%2F1707288437263gBsdd_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="듄: 파트2" /></div>
+    <div class="poster-item"><img src="https://search.pstatic.net/common?quality=75&direct=true&src=https%3A%2F%2Fmovie-phinf.pstatic.net%2F20211222_209%2F1640158522990DlO6B_JPEG%2Fmovie_image.jpg" alt="킹스맨: 퍼스트 에이전트" /></div>
+    <div class="poster-item"><img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20240826_273%2F1724636695791h4h0v_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="베테랑2" /></div>
+    <div class="poster-item"><img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20221215_185%2F1671091761840XXpCR_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="아바타: 물의 길" /></div>
+    <div class="poster-item"><img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20240820_56%2F17241320064047lVYK_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="트랜스포머 ONE" /></div>
+
+    <div class="poster-item"><img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20240425_256%2F17140073560223JK9r_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="범죄도시4" /></div>
+    <div class="poster-item"><img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20250205_214%2F1738725981597osaoV_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="브로큰" /></div>
+    <div class="poster-item"><img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20240913_252%2F1726187907595QapLy_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="더러운 돈에 손대지 마라" /></div>
+    <div class="poster-item"><img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20111222_244%2F1324530400723IXN6V_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="해리 포터와 비밀의 방" /></div>
+    <div class="poster-item"><img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20250326_178%2F1742953322311kUE8m_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="승부" /></div>
+
+    <div class="poster-item"><img src="https://search.pstatic.net/common?quality=75&direct=true&src=https%3A%2F%2Fmovie-phinf.pstatic.net%2F20120925_204%2F1348562559451uq2du_JPEG%2Fmovie_image.jpg" alt="회사원" /></div>
+    <div class="poster-item"><img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20230712_114%2F1689129069755T4lMx_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="미션 임파서블: 데드 레코닝 PART ONE" /></div>
+    <div class="poster-item"><img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20170915_299%2F1505458505658vbKcN_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="범죄도시" /> /></div>
+    <div class="poster-item"><img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20181029_21%2F1540774701820gU85o_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="신비한 동물들과 그린델왈드의 범죄" /></div>
+    <div class="poster-item"><img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20140819_243%2F1408432915315hGXts_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="타짜-신의 손" /></div>
+  </div>
+</main>
+
+<div id="shareModal" role="dialog" aria-modal="true" aria-label="공유 모달">
+  <div class="share-content">
+    <button id="closeShareModal" aria-label="공유 모달 닫기">×</button>
+    <h3>공유하기</h3>
+    <div class="share-options">
+      <!-- 웹 공유 API (모바일 등 지원 환경) -->
+      <div class="share-option" id="webShareOption">
+        <span class="icon">🌐</span>
+        <span>기본 공유</span>
+      </div>
+      <!-- URL 복사 -->
+      <div class="share-option" id="copyUrlOption">
+        <span class="icon">🔗</span>
+        <span>URL 복사</span>
+      </div>
+      <!-- 페이스북-->
+      <a href="#" id="facebookShareOption" class="share-option" target="_blank">
+        <span class="icon">📘</span>
+        <span>페이스북</span>
+      </a>
+      <!-- 트위터-->
+      <a href="#" id="twitterShareOption" class="share-option" target="_blank">
+        <span class="icon">🐦</span>
+        <span>트위터</span>
+      </a>
+      <!-- 카카오톡 -->
+       <div class="share-option" id="kakaoShareOption">
+        <span class="icon">💬</span>
+        <span>카카오톡</span>
+      </div>
+    </div>
+    <div class="share-url-area">
+      <input type="text" id="shareUrlInput" readonly value="https://example.com/movie" />
+      <button id="copyUrlButton">복사</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const openBtn = document.getElementById('openShareModal');
+  const closeBtn = document.getElementById('closeShareModal');
+  const shareModal = document.getElementById('shareModal');
+  const copyBtn = document.getElementById('copyUrlButton');
+  const shareUrlInput = document.getElementById('shareUrlInput');
+
+  // 공유 모달 열기
+  openBtn.addEventListener('click', () => {
+    shareModal.classList.add('active');
+  });
+
+  // 공유 모달 닫기
+  closeBtn.addEventListener('click', () => {
+    shareModal.classList.remove('active');
+  });
+
+  // 모달 바깥 클릭 시 닫기
+  shareModal.addEventListener('click', (e) => {
+    if (e.target === shareModal) {
+      shareModal.classList.remove('active');
+    }
+  });
+
+  // URL 복사 기능
+  copyBtn.addEventListener('click', () => {
+    shareUrlInput.select();
+    shareUrlInput.setSelectionRange(0, 99999); 
+    navigator.clipboard.writeText(shareUrlInput.value).then(() => {
+      alert('URL이 복사되었습니다!');
+    }).catch(() => {
+      alert('복사에 실패했습니다. 직접 복사해주세요.');
+    });
+  });
+  document.getElementById('webShareOption').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        alert('기본 공유 기능은 구현 필요합니다.');
+      }
+  });
+   document.getElementById('copyUrlOption').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        copyBtn.click();
+      }
+  });
+   document.getElementById('facebookShareOption').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        alert('페이스북 공유 기능은 구현 필요합니다.');
+      }
+  });
+   document.getElementById('twitterShareOption').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        alert('트위터 공유 기능은 구현 필요합니다.');
+      }
+  });
+   document.getElementById('kakaoShareOption').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        alert('카카오톡 공유 기능은 구현 필요합니다.');
+      }
+  });
+
+</script>
+
+</body>
+</html>

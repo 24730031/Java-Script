@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>티빙 스타일 영화 홈페이지</title>
+<style>
+  /* 기본 바탕 및 폰트 */
+  body {
+    margin: 0;
+    background-color: #121212;
+    color: #e0e0e0; 
+    font-family: 'Malgun Gothic', sans-serif;
+  }
+
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+  
+  /* 헤더 */
+  header {
+    display: flex;
+    align-items: center;
+    padding: 10px 20px;
+    background-color: #000000;
+    border-bottom: 1px solid #222;
+  }
+  .logo {
+    font-weight: 900;
+    font-size: 24px;
+    color: #00C896;
+    margin-right: 30px;
+    cursor: pointer;
+    text-decoration: none;
+    user-select: none;
+  }
+  nav {
+    display: flex;
+    gap: 25px;
+    flex-grow: 1;
+  }
+  nav a, nav .dropdown > span {
+    color: #e0e0e0;
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  nav a:hover, nav .dropdown:hover > span {
+    color: #00C896;
+  }
+  .dropdown {
+    position: relative;
+    display: inline-block;
+  }
+  .dropdown-content {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background-color: #1f1f1f;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.8);
+    min-width: 140px;
+    z-index: 100;
+    padding-top: 5px;
+    margin-top: -5px;
+  }
+  .dropdown-content div {
+    padding: 10px 15px;
+    color: #ccc;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .dropdown-content div:hover {
+    background-color: #00C896;
+    color: #000;
+  }
+  .dropdown:hover .dropdown-content {
+    display: block;
+  }
+  .search-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .search-area input[type="text"] {
+    background-color: #222;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 10px;
+    color: #e0e0e0;
+    width: 160px;
+  }
+  .search-area input[type="text"]::placeholder {
+    color: #777;
+  }
+  .search-area button {
+    background: none;
+    border: none;
+    color: #00C896;
+    font-size: 20px;
+    cursor: pointer;
+  }
+  .profile-image-placeholder {
+    width: 36px;
+    height: 36px;
+    background-color: #333;
+    border-radius: 50%;
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #888;
+    font-size: 12px;
+    margin-left: 15px;
+  }
+  .profile-image-placeholder img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+
+  /* 메인 슬라이더 */
+  .slider-container {
+    position: relative;
+    width: 90%;
+    max-width: 960px;
+    height: 280px;
+    margin: 20px auto;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: #222;
+  }
+  .slider-content {
+    display: flex;
+    transition: transform 0.5s ease;
+    height: 100%;
+  }
+  .slide {
+    min-width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+  }
+  .slider-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 36px;
+    color: #00C896;
+    background-color: rgba(0, 200, 150, 0.15);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    line-height: 48px;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    z-index: 10;
+    transition: background-color 0.3s ease;
+  }
+  .slider-arrow:hover {
+    background-color: rgba(0, 200, 150, 0.35);
+  }
+  .slider-arrow.left {
+    left: 12px;
+  }
+  .slider-arrow.right {
+    right: 12px;
+  }
+
+  /* 장르 선택 영역 */
+  .genre-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 20px auto;
+    max-width: 960px;
+    height: 48px;
+  }
+  .genre-item {
+    flex: none;
+    width: 120px;
+    height: 48px;
+    line-height: 48px;
+    border-radius: 6px;
+    background-color: #222;
+    color: #aaa;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  .genre-item.active, .genre-item:hover {
+    background-color: #00C896;
+    color: #000;
+  }
+
+  /* 영화 리스트 섹션 공통 스타일 */
+  section {
+    max-width: 960px;
+    margin: 30px auto;
+  }
+  section h3 {
+    font-weight: 700;
+    font-size: 20px;
+    margin-bottom: 14px;
+    color: #e0e0e0;
+  }
+  .movie-list-container {
+    position: relative; 
+    overflow: hidden; 
+  }
+  .movie-list {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto; 
+    padding-bottom: 10px; 
+    scroll-behavior: smooth; 
+  }
+
+  .movie-list::-webkit-scrollbar {
+    display: none;
+  }
+  .movie-list {
+    -ms-overflow-style: none; 
+    scrollbar-width: none;  
+  }
+
+  /* 리스트 슬라이더 화살표 */
+  .list-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 30px;
+    color: #00C896;
+    background-color: rgba(0, 0, 0, 0.5);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    line-height: 40px;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    z-index: 10;
+    opacity: 0; 
+    transition: opacity 0.3s ease, background-color 0.3s ease;
+  }
+  .movie-list-container:hover .list-arrow {
+    opacity: 1; /* 호버 시 보이기 */
+  }
+   .list-arrow:hover {
+    background-color: rgba(0, 200, 150, 0.3);
+   }
+  .list-arrow.left {
+    left: 0; 
+  }
+  .list-arrow.right {
+    right: 0; 
+  }
+
+
+  /* 각 영화 카드의 기본 스타일*/
+  .movie-card {
+    position: relative;
+    min-width: 160px; 
+    height: 240px;   
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    flex-shrink: 0; 
+    background-color: #222;
+    box-shadow: 0 0 8px rgba(0,0,0,0.7);
+    transition: transform 0.3s ease;
+    display: flex; 
+    flex-direction: column;
+  }
+  .movie-card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 15px #00C896;
+    z-index: 5; 
+  }
+  .movie-card .media-area {
+    width: 100%;
+    height: 100%; 
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px; 
+  }
+  .movie-card .media-area img,
+  .movie-card .media-area video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.3s ease;
+  }
+   .movie-card .media-area video {
+    opacity: 0;
+   }
+  .movie-card .info-area {
+    width: 100%;
+    height: 0; 
+    overflow: hidden;
+    opacity: 0;
+    transition: height 0.3s ease, opacity 0.3s ease;
+    background-color: #1f1f1f; 
+    border-radius: 0 0 8px 8px; 
+    padding: 0 10px; 
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+ /* 시청중인 영화 섹션만 크기 다르게 (가로 긴 형태) 및 호버 효과 */
+#watching-movies .movie-card {
+  min-width: 240px; 
+  height: 160px;    
+  border-radius: 10px; 
+  box-shadow: 0 0 10px rgba(0, 200, 150, 0.3);
+  transition: transform 0.3s ease, height 0.3s ease, box-shadow 0.3s ease; 
+  display: flex; 
+  flex-direction: column;
+}
+#watching-movies .movie-card:hover {
+  transform: scale(1.03); 
+  box-shadow: 0 0 20px #00C896;
+  height: 260px; 
+  z-index: 5; 
+}
+ #watching-movies .movie-card .media-area {
+  width: 100%;
+  height: 160px; 
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px 10px 0 0; 
+ }
+  #watching-movies .movie-card .media-area img,
+  #watching-movies .movie-card .media-area video {
+     position: absolute;
+     top: 0;
+     left: 0;
+     width: 100%;
+     height: 100%;
+     object-fit: cover;
+     transition: opacity 0.3s ease;
+     border-radius: 10px 10px 0 0; 
+  }
+   #watching-movies .movie-card .media-area video {
+    opacity: 0; 
+   }
+  #watching-movies .movie-card .info-area {
+    width: 100%;
+    height: 0; 
+    overflow: hidden;
+    opacity: 0;
+    transition: height 0.3s ease, opacity 0.3s ease;
+    background-color: #1f1f1f; 
+    border-radius: 0 0 10px 10px;
+    padding: 0 10px; 
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* 시청중인 영화 카드 호버 시 비디오 및 정보 영역 표시 */
+  #watching-movies .movie-card:hover .media-area img {
+      opacity: 0; 
+  }
+  #watching-movies .movie-card:hover .media-area video {
+      opacity: 1; 
+  }
+  #watching-movies .movie-card:hover .info-area {
+      height: 100px; 
+      opacity: 1; 
+      padding: 10px; 
+  }
+
+  /* 시청중인 영화 정보 영역 스타일 */
+  #watching-movies .movie-card .movie-title {
+    font-size: 15px; 
+    font-weight: 700;
+    margin-bottom: 6px; 
+    color: white;
+    text-overflow: ellipsis; 
+    white-space: nowrap;
+    overflow: hidden;
+  }
+   #watching-movies .movie-card .movie-details {
+    font-size: 11px; 
+    color: #ccc;
+    margin-bottom: 10px; 
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+   }
+  #watching-movies .movie-card .info-buttons {
+    display: flex;
+    gap: 8px; 
+  }
+  #watching-movies .movie-card .info-buttons button {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 12px; 
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+   #watching-movies .movie-card .info-buttons button:hover {
+    background-color: rgba(255, 255, 255, 0.4);
+   }
+
+  /* 실시간 인기 영화 순위 표시 */
+  #popular-movies .movie-card.ranking::before {
+    content: attr(data-rank);
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 32px;
+    height: 32px;
+    background-color: #00C896;
+    color: #000;
+    font-weight: 900;
+    font-size: 18px;
+    border-radius: 50%;
+    line-height: 32px;
+    text-align: center;
+    user-select: none;
+    box-shadow: 0 0 6px #00C896aa;
+    z-index: 10;
+  }
+
+  /* 푸터 */
+  footer {
+    max-width: 960px;
+    margin: 50px auto 30px;
+    padding: 20px 0;
+    border-top: 1px solid #222;
+    color: #666;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  footer .links a {
+    color: #666;
+    text-decoration: none;
+    margin-right: 15px;
+    user-select: none;
+  }
+  footer .links a:hover {
+    color: #00C896;
+  }
+  footer .social-icons {
+    display: flex;
+    gap: 12px;
+  }
+  footer .social-icons div {
+    width: 28px;
+    height: 28px;
+    background-color: #222;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  footer .social-icons div:hover {
+    background-color: #00C896;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><a href="메인.html">CineLog</a></div>
+  <nav>
+    <div class="dropdown">
+      <span>장르별 ▼</span>
+      <div class="dropdown-content">
+        <div role="menuitem" tabindex="0"><a href="스릴러.html">스릴러</a></div>
+        <div role="menuitem" tabindex="0"><a href="로맨스.html">로맨스</a></div>
+        <div role="menuitem" tabindex="0"><a href="코미디.html">코미디</a></div>
+        <div role="menuitem" tabindex="0"><a href="액션.html">액션</a></div>
+        <div role="menuitem" tabindex="0"><a href="드라마.html">드라마</a></div>
+        <div role="menuitem" tabindex="0"><a href="판타지.html">판타지</a></div>
+      </div>
+    </div>
+    <a href="#">내 컬렉션</a>
+    <a href="LOG.html">영화일지</a>
+    <a href="#">최근 본 영화</a>
+  </nav>
+  <div class="search-area">
+    <input type="text" placeholder="검색" />
+    <button aria-label="검색">🔍</button>
+
+    <div class="profile-image-placeholder">
+      👤 
+    </div>
+  </div>
+</header>
+
+<div class="slider-container">
+  <div class="slider-arrow left" id="slider-left">&#10094;</div>
+  <div class="slider-arrow right" id="slider-right">&#10095;</div>
+  <div class="slider-content" id="slider-content">
+    <div class="slide" style="background-image:url('https://search.pstatic.net/common/?src=http%3A%2F%2Fblogfiles.naver.net%2FMjAyNTA1MjFfMjcx%2FMDAxNzQ3ODA1MjkwMjA2.jdtWmOaseBXbmDuBQm4Yl0cgabcqz2y-XLqK_Xq65Mkg.nHUaJCn9ZaOeSoSpJwKUCH-D3MfI77_VUFBim4fEpo4g.PNG%2Fimage.png&type=sc960_832');"></div>
+    <div class="slide" style="background-image:url('https://search.pstatic.net/common/?src=http%3A%2F%2Fblogfiles.naver.net%2FMjAyNDEwMzBfMTQ1%2FMDAxNzMwMjkyNzg4ODEw.898vgLDNDl59P4pSXj5x-mG8w0I6vtrVrBpP4d5ukrsg.DEbuFQAJ2eeMvLp_qgTtEkMQJutDrVRnWMBwZtf9ejIg.JPEG%2Fbandicam_2024-10-30_21-51-13-833.jpg&type=sc960_832');"></div>
+    <div class="slide" style="background-image:url('https://search.pstatic.net/common/?src=http%3A%2F%2Fblogfiles.naver.net%2FMjAyNDA5MjVfMTQ4%2FMDAxNzI3MjIxNjE5NDgx.HACJZSV6IUHmbiQz8T5gJj8fLIsmcplMPj_lwX079SAg.HaOFtqpJyMAyqu9Sj83u2ENMiMKSY8i8c6fdAamTSO0g.JPEG%2F%253F%2598%2581%253F%2599%2594_%253F%258C%258C%25EB%25AC%253F.JPG&type=sc960_832');"></div>
+  </div>
+</div>
+
+<div class="genre-row" id="genre-row">
+  <div class="genre-item"><a href="스릴러.html">스릴러</a></div>
+  <div class="genre-item"><a href="로맨스.html">로맨스</a></div>
+  <div class="genre-item"><a href="코미디.html">코미디</a></div>
+  <div class="genre-item"><a href="액션.html">액션</a></div>
+  <div class="genre-item"><a href="드라마.html">드라마</a></div>
+  <div class="genre-item"><a href="판타지.html">판타지</a></div>
+</div>
+
+<section id="watching-movies">
+  <h3>000님이 시청중인 영화</h3>
+  <div class="movie-list-container">
+    <div class="movie-list">
+      <!-- 시청중인 영화 -->
+      <div class="movie-card">
+        <div class="media-area">
+            <img src="https://search.pstatic.net/common/?src=http%3A%2F%2Fblogfiles.naver.net%2FMjAyNTA1MThfMTkw%2FMDAxNzQ3NTc4NDgwNzI2.9SrlftynkxfLyE3f0Skj4_uhkrZaJndRkwL37CKr0OAg.AgV-3GLJ5iYll-IUtq28-lBuimiiUpna4N6EdxRtjJUg.JPEG%2F900%25A3%25DF1747578479651.jpg&type=sc960_832">
+            <video src="trailer.mp4" muted loop preload="none" class="preview-video"></video>
+        </div>
+        <div class="info-area">
+          <div class="movie-title">미션 임파서블: 파이널 레코닝</div>
+          <div class="movie-details">액션 미국 169분</div>
+          <div class="info-buttons">
+            <button>▶ 재생</button>
+            <button>정보</button>
+          </div>
+        </div>
+      </div>
+      <div class="movie-card">
+        <div class="media-area">
+            <img src="https://search.pstatic.net/common/?src=http%3A%2F%2Fblogfiles.naver.net%2FMjAyNDEwMDhfMTU3%2FMDAxNzI4MzE3MzM3NDIz.mE_8-Nf3a8L6NYJkjDCJWK7uzyaC_VT7xzSuo7og0LYg.dRt7HZa_rS2DzWVSWy7hHIjfEw7wRmcb7gn-akeNXtQg.PNG%2F20241008_010343.png&type=sc960_832" alt="영화2 포스터" class="poster-image"/>
+            <video src="6시간 후 너는 죽는다.mp4" muted loop preload="none" class="preview-video"></video>
+        </div>
+        <div class="info-area">
+          <div class="movie-title">6시간 후 너는 죽는다</div>
+          <div class="movie-details">스릴러 대한민국 91분</div>
+          <div class="info-buttons">
+            <button>▶ 재생</button>
+            <button><a href="6시간 후 너는 죽는다.html">정보</a></button>
+          </div>
+        </div>
+      </div>
+      <div class="movie-card">
+        <div class="media-area">
+            <img src="https://search.pstatic.net/common/?src=http%3A%2F%2Fblogfiles.naver.net%2FMjAyNTA1MThfMTkw%2FMDAxNzQ3NTc4NDgwNzI2.9SrlftynkxfLyE3f0Skj4_uhkrZaJndRkwL37CKr0OAg.AgV-3GLJ5iYll-IUtq28-lBuimiiUpna4N6EdxRtjJUg.JPEG%2F900%25A3%25DF1747578479651.jpg&type=sc960_832">
+            <video src="trailer.mp4" muted loop preload="none" class="preview-video"></video>
+        </div>
+        <div class="info-area">
+          <div class="movie-title">미션 임파서블: 파이널 레코닝</div>
+          <div class="movie-details">액션 미국 169분</div>
+          <div class="info-buttons">
+            <button>▶ 재생</button>
+            <button>정보</button>
+          </div>
+        </div>
+      </div>
+      <div class="movie-card">
+        <div class="media-area">
+            <img src="https://search.pstatic.net/common/?src=http%3A%2F%2Fblogfiles.naver.net%2FMjAyNTA1MThfMTkw%2FMDAxNzQ3NTc4NDgwNzI2.9SrlftynkxfLyE3f0Skj4_uhkrZaJndRkwL37CKr0OAg.AgV-3GLJ5iYll-IUtq28-lBuimiiUpna4N6EdxRtjJUg.JPEG%2F900%25A3%25DF1747578479651.jpg&type=sc960_832">
+            <video src="trailer.mp4" muted loop preload="none" class="preview-video"></video>
+        </div>
+        <div class="info-area">
+          <div class="movie-title">미션 임파서블: 파이널 레코닝</div>
+          <div class="movie-details">액션 미국 169분</div>
+          <div class="info-buttons">
+            <button>▶ 재생</button>
+            <button>정보</button>
+          </div>
+        </div>
+      </div>
+      <div class="movie-card">
+        <div class="media-area">
+            <img src="https://search.pstatic.net/common/?src=http%3A%2F%2Fblogfiles.naver.net%2FMjAyNDEwMDhfMTU3%2FMDAxNzI4MzE3MzM3NDIz.mE_8-Nf3a8L6NYJkjDCJWK7uzyaC_VT7xzSuo7og0LYg.dRt7HZa_rS2DzWVSWy7hHIjfEw7wRmcb7gn-akeNXtQg.PNG%2F20241008_010343.png&type=sc960_832" alt="영화2 포스터" class="poster-image"/>
+            <video src="6시간 후 너는 죽는다.mp4" muted loop preload="none" class="preview-video"></video>
+        </div>
+        <div class="info-area">
+          <div class="movie-title">6시간 후 너는 죽는다</div>
+          <div class="movie-details">스릴러 대한민국 91분</div>
+          <div class="info-buttons">
+            <button>▶ 재생</button>
+            <button><a href="6시간 후 너는 죽는다.html">정보</a></button>
+          </div>
+        </div>
+      </div>
+      <div class="movie-card">
+        <div class="media-area">
+            <img src="https://search.pstatic.net/common/?src=http%3A%2F%2Fblogfiles.naver.net%2FMjAyNTA1MThfMTkw%2FMDAxNzQ3NTc4NDgwNzI2.9SrlftynkxfLyE3f0Skj4_uhkrZaJndRkwL37CKr0OAg.AgV-3GLJ5iYll-IUtq28-lBuimiiUpna4N6EdxRtjJUg.JPEG%2F900%25A3%25DF1747578479651.jpg&type=sc960_832">
+            <video src="trailer.mp4" muted loop preload="none" class="preview-video"></video>
+        </div>
+        <div class="info-area">
+          <div class="movie-title">미션 임파서블: 파이널 레코닝</div>
+          <div class="movie-details">액션 미국 169분</div>
+          <div class="info-buttons">
+            <button>▶ 재생</button>
+            <button>정보</button>
+          </div>
+        </div>
+      </div>
+      <div class="movie-card">
+        <div class="media-area">
+            <img src="https://search.pstatic.net/common/?src=http%3A%2F%2Fblogfiles.naver.net%2FMjAyNDEwMDhfMTU3%2FMDAxNzI4MzE3MzM3NDIz.mE_8-Nf3a8L6NYJkjDCJWK7uzyaC_VT7xzSuo7og0LYg.dRt7HZa_rS2DzWVSWy7hHIjfEw7wRmcb7gn-akeNXtQg.PNG%2F20241008_010343.png&type=sc960_832" alt="영화2 포스터" class="poster-image"/>
+            <video src="6시간 후 너는 죽는다.mp4" muted loop preload="none" class="preview-video"></video>
+        </div>
+        <div class="info-area">
+          <div class="movie-title">6시간 후 너는 죽는다</div>
+          <div class="movie-details">스릴러 대한민국 91분</div>
+          <div class="info-buttons">
+            <button>▶ 재생</button>
+            <button><a href="6시간 후 너는 죽는다.html">정보</a></button>
+          </div>
+        </div>
+      </div>
+     <div class="list-arrow left">&#10094;</div>
+     <div class="list-arrow right">&#10095;</div>
+  </div>
+</section>
+
+<section id="popular-movies">
+  <h3>실시간 인기 영화</h3>
+  <div class="movie-list-container">
+    <div class="movie-list">
+      <!-- 실시간 인기 영화 -->
+      <div class="movie-card ranking" data-rank="1">
+         <div class="media-area">
+            <img src="https://search.pstatic.net/common?quality=75&direct=true&src=https%3A%2F%2Fmovie-phinf.pstatic.net%2F20241022_6%2F1729582372374bOXPu_JPEG%2Fmovie_image.jpg" alt="1위 영화 포스터" />
+         </div>
+         <!-- 정보 영역은 시청중인 영화에만 적용 -->
+      </div>
+      <div class="movie-card ranking" data-rank="2">
+         <div class="media-area">
+            <img src="https://search.pstatic.net/common?quality=75&direct=true&src=https%3A%2F%2Fmovie-phinf.pstatic.net%2F20240910_226%2F172595300279955Dxg_JPEG%2Fmovie_image.jpg" alt="2위 영화 포스터" />
+         </div>
+      </div>
+      <div class="movie-card ranking" data-rank="3">
+         <div class="media-area">
+            <img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20231105_177%2F1699160252486u01Uu_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="3위 영화 포스터" />
+         </div>
+      </div>
+      <div class="movie-card ranking" data-rank="4">
+         <div class="media-area">
+            <img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20240603_250%2F1717391161610hLGGJ_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="4위 영화 포스터" />
+         </div>
+      </div>
+      <div class="movie-card ranking" data-rank="5">
+         <div class="media-area">
+            <img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20240207_151%2F1707288437263gBsdd_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="5위 영화 포스터" />
+         </div>
+      </div>
+      <div class="movie-card ranking" data-rank="6">
+         <div class="media-area">
+            <img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20240826_273%2F1724636695791h4h0v_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="6위 영화 포스터" />
+         </div>
+      </div>
+      <div class="movie-card ranking" data-rank="7">
+         <div class="media-area">
+            <img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20221215_185%2F1671091761840XXpCR_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="7위 영화 포스터" />
+         </div>
+      </div>
+      <div class="movie-card ranking" data-rank="8">
+         <div class="media-area">
+            <img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20240425_256%2F17140073560223JK9r_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="8위 영화 포스터" />
+         </div>
+      </div>
+      <div class="movie-card ranking" data-rank="9">
+         <div class="media-area">
+            <<img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20230712_114%2F1689129069755T4lMx_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="9위 영화 포스터" />
+         </div>
+      </div>
+      <div class="movie-card ranking" data-rank="10">
+         <div class="media-area">
+            <<img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20240731_171%2F1722418168362V2OKt_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="10위 영화 포스터" />
+         </div>
+      </div>
+    </div>
+    <div class="list-arrow left">&#10094;</div>
+    <div class="list-arrow right">&#10095;</div>
+  </div>
+</section>
+
+<section id="new-movies">
+  <h3>새로 올라온 영화</h3>
+  <div class="movie-list-container">
+    <div class="movie-list">
+      <!-- 새로 올라온 영화 -->
+      <div class="movie-card">
+        <div class="media-area">
+           <img src="https://search.pstatic.net/common?quality=75&direct=true&src=https%3A%2F%2Fmovie-phinf.pstatic.net%2F20250204_286%2F17386341750431sHRo_JPEG%2Fmovie_image.jpg" alt="신작1 포스터" />
+        </div>
+      </div>
+      <div class="movie-card">
+        <div class="media-area">
+           <img src="https://search.pstatic.net/common?quality=75&direct=true&src=https%3A%2F%2Fmovie-phinf.pstatic.net%2F20241022_6%2F1729582372374bOXPu_JPEG%2Fmovie_image.jpg" alt="신작2 포스터" />
+        </div>
+      </div>
+      <div class="movie-card">
+        <div class="media-area">
+           <img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20240628_57%2F17195663390837ClOR_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="신작3 포스터" />
+        </div>
+      </div>
+      <div class="movie-card">
+        <div class="media-area">
+           <img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20250115_105%2F1736930499921DOPKq_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="신작4 포스터" />
+        </div>
+      </div>
+      <div class="movie-card">
+        <div class="media-area">
+           <img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20231004_194%2F1696419602810jWf6f_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="신작5 포스터" />
+        </div>
+      </div>
+      <div class="movie-card">
+        <div class="media-area">
+           <img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20241112_65%2F1731390488266gEOJ5_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="신작6 포스터" />
+        </div>
+      </div>
+      <div class="movie-card">
+        <div class="media-area">
+           <img src="https://search.pstatic.net/common?type=o&size=176x264&quality=85&direct=true&src=https%3A%2F%2Fs.pstatic.net%2Fmovie.phinf%2F20241002_224%2F1727861288392PSTke_JPEG%2Fmovie_image.jpg%3Ftype%3Dw640_2" alt="신작7 포스터" />
+        </div>
+      </div>
+      <div class="movie-card">
+        <div class="media-area">
+           <img src="https://search.pstatic.net/common?quality=75&direct=true&src=https%3A%2F%2Fmovie-phinf.pstatic.net%2F20241004_208%2F1728023828556DdHkk_JPEG%2Fmovie_image.jpg" alt="신작8 포스터" />
+        </div>
+      </div>
+      <div class="movie-card">
+        <div class="media-area">
+           <img src="https://search.pstatic.net/common?quality=75&direct=true&src=https%3A%2F%2Fmovie-phinf.pstatic.net%2F20250120_54%2F1737354989887Wp150_JPEG%2Fmovie_image.jpg" alt="신작9 포스터" />
+        </div>
+      </div>
+      <div class="movie-card">
+        <div class="media-area">
+           <img src="https://search.pstatic.net/common?quality=75&direct=true&src=https%3A%2F%2Fmovie-phinf.pstatic.net%2F20241203_143%2F1733217828735PJELA_JPEG%2Fmovie_image.jpg" alt="신작10 포스터" />
+        </div>
+      </div>
+    </div>
+    <div class="list-arrow left">&#10094;</div>
+    <div class="list-arrow right">&#10095;</div>
+  </div>
+</section>
+
+<footer>
+  <div class="links">
+    <a href="#">고객센터</a>
+    <a href="#">이용약관</a>
+    <a href="#">개인정보처리방침</a>
+    <a href="#">청소년 보호정책</a>
+    <a href="#">법적고지</a>
+    <a href="#">이벤트</a>
+    <a href="#">인재채용</a>
+  </div>
+  <div class="links">
+    <a href="#">브랜드 바로가기 +</a>
+    <a href="#">그룹 계열사 바로가기 +</a>
+  </div>
+  <div class="social-icons">
+    <div title="YouTube"></div>
+    <div title="Instagram"></div>
+    <div title="Twitter"></div>
+    <div title="Facebook"></div>
+  </div>
+</footer>
+
+<script>
+  // 메인 슬라이더 기능 
+  const mainSliderContent = document.getElementById('slider-content');
+  const mainSlides = mainSliderContent.children;
+  let mainCurrentIndex = 0;
+
+  document.getElementById('slider-left').addEventListener('click', () => {
+    mainCurrentIndex = (mainCurrentIndex - 1 + mainSlides.length) % mainSlides.length;
+    updateMainSlider();
+  });
+
+  document.getElementById('slider-right').addEventListener('click', () => {
+    mainCurrentIndex = (mainCurrentIndex + 1) % mainSlides.length;
+    updateMainSlider();
+  });
+
+  function updateMainSlider() {
+    mainSliderContent.style.transform = `translateX(-${mainCurrentIndex * 100}%)`;
+  }
+
+  // 장르 선택 토글 기능 
+  const genreItems = document.querySelectorAll('.genre-item');
+  genreItems.forEach(item => {
+    item.addEventListener('click', () => {
+      genreItems.forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+      // 장르별 필터링 기능 추가 가능
+    });
+  });
+
+  // 영화 리스트 슬라이더 기능 
+  document.querySelectorAll('.movie-list-container').forEach(container => {
+    const list = container.querySelector('.movie-list');
+    const leftArrow = container.querySelector('.list-arrow.left');
+    const rightArrow = container.querySelector('.list-arrow.right');
+
+    // 화살표 클릭 시 스크롤
+    leftArrow.addEventListener('click', () => {
+      list.scrollBy({
+        left: -list.offsetWidth * 0.8, 
+        behavior: 'smooth'
+      });
+    });
+
+    rightArrow.addEventListener('click', () => {
+       list.scrollBy({
+        left: list.offsetWidth * 0.8, 
+        behavior: 'smooth'
+      });
+    });
+
+    
+    const updateArrowVisibility = () => {
+        leftArrow.style.opacity = list.scrollLeft > 5 ? 1 : 0;
+        rightArrow.style.opacity = list.scrollLeft < (list.scrollWidth - list.clientWidth - 5) ? 1 : 0;
+    };
+    list.addEventListener('scroll', updateArrowVisibility);
+    updateArrowVisibility();
+  });
+
+
+  // 시청중인 영화 
+  const watchingMoviesSection = document.getElementById('watching-movies');
+  const watchingMovieCards = watchingMoviesSection.querySelectorAll('.movie-card');
+
+  watchingMovieCards.forEach(card => {
+    const video = card.querySelector('.preview-video');
+    const infoArea = card.querySelector('.info-area');
+
+  
+    card.addEventListener('mouseenter', () => {
+      video.play().catch(error => {
+          console.error('비디오 재생 실패:', error);
+      });
+    });
+
+    card.addEventListener('mouseleave', () => {
+      video.pause();
+      video.currentTime = 0; 
+    });
+  });
+
+</script>
+
+</body>
+</html>
